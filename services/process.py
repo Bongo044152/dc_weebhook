@@ -28,12 +28,17 @@ class ProcessUnit:
         }
 
         if isinstance(body, list):
-            body_list = body          
+            body_list = body
         else:
             body_list = [body]
 
         for bot_url in conf:
             for item in body_list:
+                if item.get("content"):
+                    assert len(item["content"]) <= 2000, "field content: the message contents (up to 2000 characters)"
+                if item.get("embeds"):
+                    assert isinstance(item["embeds"], list), "field embeds: array of up to 10 embed objects"
+                    assert len(item["embeds"]) <= 10, "field embeds: array of up to 10 embed objects"
                 resp = requests.post(bot_url, json=item, headers=headers)
                 resp.raise_for_status()
                 time.sleep(1)
